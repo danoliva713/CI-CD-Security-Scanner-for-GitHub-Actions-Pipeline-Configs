@@ -1,0 +1,22 @@
+# CI/CD OneFlow configuration with security concerns
+
+pipeline:
+  stages:
+    - build
+    - test
+    - deploy
+
+build:
+  container:
+    image: builder:latest  # MEDIUM: Using 'latest' tag
+  script:
+    - make build
+
+deploy:
+  prod:
+    # MEDIUM: No manual approval for production
+    environment: production
+    script:
+      - deploy.sh
+    secrets:
+      DATABASE_PASSWORD: plaintext_password_here  # CRITICAL: Hardcoded secret

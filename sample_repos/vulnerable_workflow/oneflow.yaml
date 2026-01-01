@@ -1,0 +1,37 @@
+# Sample oneflow configuration with security issues
+
+version: "1.0"
+
+environments:
+  production:
+    # MEDIUM: No approval gate for production
+    deploy: auto
+    image: myapp:latest  # MEDIUM: Using 'latest' tag
+
+  staging:
+    deploy: auto
+    approval: false  # Should require approval
+
+build:
+  image: node:latest  # MEDIUM: Using 'latest' tag
+  commands:
+    - npm install
+    - npm run build
+
+artifacts:
+  # MEDIUM: No integrity verification
+  paths:
+    - dist/
+    - build/
+  # Missing: checksum, signature, provenance
+
+deployment:
+  production:
+    # Missing approval requirement
+    target: prod-cluster
+    credentials: hardcoded-token-12345  # CRITICAL: Hardcoded credential
+
+deploy_keys:
+  # CRITICAL: Potential hardcoded credentials
+  ssh_key: "-----BEGIN RSA PRIVATE KEY-----\nMIIEpAIBAAKCAQEA..."
+  api_token: "ghp_hardcodedtoken123456789"

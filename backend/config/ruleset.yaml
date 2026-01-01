@@ -1,0 +1,70 @@
+# PipelineShield Ruleset Configuration
+# Configure which rules are enabled and their severity levels
+
+rules:
+  # GitHub Actions Rules
+  GHA001:  # Unpinned Actions
+    enabled: true
+    severity: high
+
+  GHA002:  # Broad Permissions
+    enabled: true
+    severity: medium
+
+  GHA003:  # Dangerous PR Triggers
+    enabled: true
+    severity: critical
+
+  GHA004:  # Script Injection
+    enabled: true
+    severity: high
+
+  GHA005:  # Self-Hosted Runners
+    enabled: true
+    severity: high
+
+  GHA006:  # Secret Exposure
+    enabled: true
+    severity: high
+
+  # Makefile Rules
+  MAK001:  # Risky Commands
+    enabled: true
+    severity: high
+
+  # Pipeline Config Rules
+  PIPE001:  # Pipeline Configuration
+    enabled: true
+    severity: medium
+
+# Allowlists
+allowlists:
+  # Trusted GitHub Actions (pinned SHAs are still recommended)
+  trusted_actions:
+    - actions/checkout
+    - actions/setup-node
+    - actions/setup-python
+    - actions/cache
+
+  # Allowed self-hosted runner labels
+  allowed_runner_labels:
+    - self-hosted
+    - linux
+    - x64
+    - production-approved
+    - security-reviewed
+
+  # Known-safe domains for downloads
+  safe_download_domains:
+    - github.com
+    - raw.githubusercontent.com
+
+# Environment patterns
+environments:
+  # Production environment name patterns
+  production_patterns:
+    - prod
+    - production
+    - live
+    - main
+    - master

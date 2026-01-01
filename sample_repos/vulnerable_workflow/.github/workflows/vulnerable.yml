@@ -1,0 +1,82 @@
+name: Vulnerable CI/CD Workflow
+
+# Multiple security issues for testing PipelineShield
+
+on:
+  pull_request_target:  # CRITICAL: Dangerous trigger
+  workflow_run:
+    workflows: ["Build"]
+    types: [completed]
+
+# Missing permissions definition - will use defaults
+# permissions: read-all  # Should be defined
+
+jobs:
+  test-unpinned-actions:
+    runs-on: ubuntu-latest
+    steps:
+      # HIGH: Unpinned action using version tag
+      - uses: actions/checkout@v3
+
+      # HIGH: Unpinned action
+      - uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: npm install
+
+  dangerous-pr-workflow:
+    runs-on: self-hosted  # HIGH: Self-hosted runner on PR trigger
+    permissions: write-all  # MEDIUM: Overly broad permissions
+    steps:
+      # CRITICAL: Checking out PR code with pull_request_target
+      - uses: actions/checkout@v3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      # HIGH: Script injection vulnerability
+      - name: Echo PR title
+        run: echo "PR Title: ${{ github.event.pull_request.title }}"
+
+      # HIGH: Script injection with issue body
+      - name: Process issue
+        run: |
+          echo ${{ github.event.issue.body }}
+          echo ${{ github.event.comment.body }}
+
+  secret-exposure:
+    runs-on: ubuntu-latest
+    env:
+      # CRITICAL: Hardcoded credential
+      AWS_SECRET_ACCESS_KEY: AKIAIOSFODNN7EXAMPLEKEY12345
+      API_KEY: hardcoded-api-key-value
+    steps:
+      # HIGH: Persist credentials enabled
+      - uses: actions/checkout@a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0
+        with:
+          persist-credentials: true
+
+      # HIGH: Echoing secrets to logs
+      - name: Print secret
+        run: echo ${{ secrets.DEPLOY_TOKEN }}
+
+      - name: Curl with secret
+        run: curl -H "Authorization: ${{ secrets.API_TOKEN }}" https://api.example.com
+
+  self-hosted-no-labels:
+    runs-on: self-hosted  # HIGH: No specific labels
+    steps:
+      - run: echo "Running on any self-hosted runner"
+
+  mixed-pinning:
+    runs-on: ubuntu-latest
+    steps:
+      # Good: Properly pinned
+      - uses: actions/checkout@7884fcad6b5194764deef5b895a372960a9c963d
+
+      # Bad: Using branch name
+      - uses: actions/setup-python@main
+
+      # Bad: Using tag
+      - uses: actions/cache@v3
